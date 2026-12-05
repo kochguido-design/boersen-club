@@ -918,5 +918,205 @@ BC.firmen = {
     verdient: "Drin stecken die 40 großen deutschen Börsenfirmen aus dem DAX, zum Beispiel Autohersteller, Versicherungen, Software- und Industriefirmen. Firmen mit höherem Börsenwert haben ein größeres Gewicht.",
     sitz: "Deutschland (Fonds), Anbieter: iShares von BlackRock",
     wusstest: "Den DAX gibt es seit 1988. Anfangs waren 30 Firmen darin, seit 2021 sind es 40."
+  },
+  IFX: {
+    text: "Infineon stellt Computerchips her, vor allem sogenannte Leistungshalbleiter. Sie steuern den Strom in Elektroautos, Windrädern, Solaranlagen und Ladegeräten. Auch die Chips in vielen Bank- und Ausweiskarten kommen von Infineon.",
+    verdient: "Infineon verkauft seine Chips an Autohersteller, Elektronikfirmen und Industriebetriebe auf der ganzen Welt.",
+    sitz: "Neubiberg bei München, Deutschland",
+    wusstest: "Infineon war früher die Chip-Abteilung von Siemens und ist 1999 als eigene Firma an die Börse gegangen."
+  },
+  BAS: {
+    text: "BASF ist einer der größten Chemiekonzerne der Welt. Die Firma stellt Grundstoffe her, aus denen andere Firmen Kunststoffe, Farben, Waschmittel, Medikamente oder Autoteile machen.",
+    verdient: "BASF verkauft Chemikalien, Kunststoffe, Lacke und Mittel für die Landwirtschaft vor allem an andere Firmen, nicht direkt an dich.",
+    sitz: "Ludwigshafen am Rhein, Deutschland",
+    wusstest: "BASF steht für „Badische Anilin- und Soda-Fabrik“. Das Werk in Ludwigshafen ist so groß wie eine kleine Stadt, mit eigenen Straßen, Bahngleisen und Feuerwehr."
+  },
+  BAYN: {
+    text: "Bayer ist ein Konzern für Gesundheit und Landwirtschaft. Er stellt Medikamente her, rezeptfreie Mittel wie Aspirin und Bepanthen, außerdem Saatgut und Pflanzenschutzmittel für Bauern.",
+    verdient: "Bayer verkauft Medikamente an Apotheken und Krankenhäuser und Saatgut und Pflanzenschutz an Landwirte in vielen Ländern.",
+    sitz: "Leverkusen, Deutschland",
+    wusstest: "Bayer brachte 1899 das Schmerzmittel Aspirin auf den Markt. Der Fußballverein Bayer 04 Leverkusen wurde von Mitarbeitern der Firma gegründet."
+  },
+  HEN3: {
+    text: "Henkel stellt Wasch- und Putzmittel, Haarpflege und Klebstoffe her. Bekannte Marken sind Persil, Pril, Schwarzkopf, Pritt und Pattex.",
+    verdient: "Henkel verkauft Waschmittel und Haarpflege über Supermärkte und Drogerien. Mit Klebstoffen für die Industrie, etwa für Autos und Handys, verdient Henkel ebenfalls viel Geld.",
+    sitz: "Düsseldorf, Deutschland",
+    wusstest: "Der Pritt-Stift von Henkel war 1969 einer der ersten Klebestifte der Welt. Die Idee kam einem Forscher beim Anblick eines Lippenstifts."
+  },
+  DBK: {
+    text: "Die Deutsche Bank ist die größte Bank Deutschlands. Sie führt Konten für Privatleute, gibt Kredite und hilft großen Firmen, zum Beispiel bei einem Börsengang.",
+    verdient: "Die Bank verdient an Zinsen für Kredite, an Gebühren für Konten und Karten und an Provisionen, wenn sie Firmen berät oder Wertpapiere für Kunden handelt.",
+    sitz: "Frankfurt am Main, Deutschland",
+    wusstest: "Die beiden Hochhäuser der Deutschen Bank in Frankfurt nennt man „Soll und Haben“, nach zwei Begriffen aus der Buchhaltung."
+  },
+  DB1: {
+    text: "Die Deutsche Börse betreibt die Frankfurter Wertpapierbörse und das Handelssystem Xetra. Über sie laufen viele der Aktienkäufe in Deutschland, auch die Kurse in diesem Club.",
+    verdient: "Die Deutsche Börse bekommt bei jedem Handel eine kleine Gebühr. Außerdem verkauft sie Kursdaten und Indizes und kümmert sich darum, dass Geld und Wertpapiere nach einem Kauf richtig ankommen.",
+    sitz: "Eschborn bei Frankfurt, Deutschland",
+    wusstest: "Den DAX berechnet eine Tochterfirma der Deutschen Börse. Die Börse in Frankfurt gibt es seit 1585."
+  },
+  EOAN: {
+    text: "E.ON ist ein großer Energieversorger. Die Firma betreibt Stromnetze in Deutschland und anderen Ländern und liefert Strom und Gas an Millionen Haushalte.",
+    verdient: "E.ON bekommt Gebühren dafür, dass Strom durch seine Leitungen fließt, und verkauft Strom und Gas an Haushalte und Firmen.",
+    sitz: "Essen, Deutschland",
+    wusstest: "E.ON entstand im Jahr 2000, als sich die beiden Firmen VEBA und VIAG zusammenschlossen."
+  },
+  BOSS: {
+    text: "Hugo Boss ist ein Modeunternehmen. Es ist bekannt für Anzüge, verkauft aber auch Freizeitkleidung, Schuhe, Düfte und Uhren unter den Marken BOSS und HUGO.",
+    verdient: "Hugo Boss verkauft Kleidung in eigenen Läden, über Kaufhäuser und online.",
+    sitz: "Metzingen, Deutschland",
+    wusstest: "Hugo Ferdinand Boss gründete 1924 eine kleine Schneiderei. In Metzingen gibt es heute so viele Fabrikverkaufsläden, dass Besucher mit Reisebussen zum Einkaufen kommen."
+  },
+  PGHN: {
+    text: "Partners Group legt Geld für große Anleger an, zum Beispiel für Pensionskassen und Versicherungen. Das Besondere: Sie kauft vor allem Firmen, Gebäude und Anlagen wie Stromnetze, die nicht an der Börse sind.",
+    verdient: "Partners Group bekommt von ihren Kunden jedes Jahr eine Gebühr für die Verwaltung und einen Anteil am Gewinn, wenn ihre Anlagen gut laufen.",
+    sitz: "Baar, Schweiz",
+    wusstest: "Partners Group kauft Firmen, die nicht an der Börse sind, ist aber selbst eine Börsenfirma. Gegründet wurde sie 1996 von drei Freunden."
+  },
+  ROG: {
+    text: "Roche ist einer der größten Pharmakonzerne der Welt. Die Firma entwickelt Medikamente, vor allem gegen Krebs, und stellt Tests her, mit denen Ärzte und Labore Krankheiten erkennen.",
+    verdient: "Roche verkauft Medikamente an Krankenhäuser und Apotheken und Testgeräte an Labore auf der ganzen Welt.",
+    sitz: "Basel, Schweiz",
+    wusstest: "Die Roche-Türme in Basel sind die höchsten Gebäude der Schweiz. Im Club handelst du die Roche-Inhaberaktie."
+  },
+  NOVN: {
+    text: "Novartis ist ein großer Schweizer Pharmakonzern. Die Firma erforscht und verkauft verschreibungspflichtige Medikamente, zum Beispiel gegen Herzkrankheiten, Krebs und Hautkrankheiten.",
+    verdient: "Novartis verkauft Medikamente an Krankenhäuser, Apotheken und Krankenkassen in vielen Ländern.",
+    sitz: "Basel, Schweiz",
+    wusstest: "Novartis entstand 1996 aus zwei Basler Firmen, Ciba-Geigy und Sandoz. Der Name kommt vom lateinischen „novae artes“, neue Künste."
+  },
+  UBSG: {
+    text: "UBS ist die größte Bank der Schweiz. Sie ist vor allem bekannt dafür, das Vermögen reicher Kunden auf der ganzen Welt zu verwalten.",
+    verdient: "UBS verdient an Gebühren für die Vermögensverwaltung, an Zinsen für Kredite und an der Beratung von Firmen.",
+    sitz: "Zürich, Schweiz",
+    wusstest: "2023 übernahm UBS die zweitgrößte Schweizer Bank, die Credit Suisse, die in Not geraten war."
+  },
+  ZURN: {
+    text: "Die Zurich ist eine große Versicherung. Sie versichert Autos, Häuser, Firmen und Menschen gegen Unfälle und andere Schäden in vielen Ländern.",
+    verdient: "Kunden zahlen jedes Jahr einen Beitrag. Die Zurich bezahlt damit die Schäden und legt das Geld bis dahin gewinnbringend an.",
+    sitz: "Zürich, Schweiz",
+    wusstest: "Die Zurich wurde 1872 gegründet, um Waren auf Schiffen und Zügen zu versichern."
+  },
+  LOGN: {
+    text: "Logitech stellt Computerzubehör her: Mäuse, Tastaturen, Webcams, Headsets und Lautsprecher. Unter der Marke Logitech G gibt es Zubehör für Gamer.",
+    verdient: "Logitech verkauft seine Geräte über Elektronikmärkte, Onlineshops und an Firmen für Büros und Videokonferenzräume.",
+    sitz: "Lausanne, Schweiz",
+    wusstest: "Logitech wurde 1981 in einem Bauernhaus im Schweizer Dorf Apples gegründet, das wirklich so heißt."
+  },
+  UHR: {
+    text: "Die Swatch Group ist der größte Uhrenhersteller der Welt. Zu ihr gehören Marken von günstig bis sehr teuer: Swatch, Tissot, Longines, Omega und Breguet.",
+    verdient: "Die Swatch Group verkauft Uhren und Schmuck in eigenen Läden und über Juweliere. Außerdem liefert sie Uhrwerke und Bauteile an andere Uhrenfirmen.",
+    sitz: "Biel/Bienne, Schweiz",
+    wusstest: "Eine Omega-Uhr war 1969 bei der ersten Mondlandung dabei. Die bunte Plastikuhr Swatch kam 1983 auf den Markt."
+  },
+  SIKA: {
+    text: "Sika stellt Spezialchemie fürs Bauen her: Klebstoffe, Dichtmasse, Zusätze für Beton und Mittel, die Gebäude wasserdicht machen.",
+    verdient: "Sika verkauft seine Produkte an Baufirmen, Handwerker und Autohersteller, die zum Beispiel Autoscheiben damit einkleben.",
+    sitz: "Baar, Schweiz",
+    wusstest: "Mit einem Mittel von Sika wurde schon vor über 100 Jahren der Gotthard-Eisenbahntunnel abgedichtet."
+  },
+  MC: {
+    text: "LVMH ist der größte Luxuskonzern der Welt. Zu ihm gehören rund 75 Marken, zum Beispiel Louis Vuitton, Dior, Tiffany, TAG Heuer, Moët & Chandon und die Kosmetikkette Sephora.",
+    verdient: "LVMH verkauft teure Taschen, Mode, Schmuck, Uhren, Parfüm und Champagner in eigenen Läden auf der ganzen Welt.",
+    sitz: "Paris, Frankreich",
+    wusstest: "Der Name steht für Moët Hennessy Louis Vuitton, also eine Champagner-, eine Cognac- und eine Taschenmarke."
+  },
+  OR: {
+    text: "L'Oréal ist der größte Kosmetikkonzern der Welt. Zu ihm gehören Marken wie Garnier, Maybelline, Lancôme, La Roche-Posay und Kérastase.",
+    verdient: "L'Oréal verkauft Haarpflege, Make-up, Hautpflege und Parfüm über Drogerien, Supermärkte, Apotheken, Friseure und online.",
+    sitz: "Clichy bei Paris, Frankreich",
+    wusstest: "Der Chemiker Eugène Schueller gründete die Firma 1909, nachdem er eine neue Haarfarbe erfunden hatte."
+  },
+  AIR: {
+    text: "Airbus baut Passagierflugzeuge, Hubschrauber, Satelliten und Militärflugzeuge. Zusammen mit Boeing aus den USA baut Airbus die meisten großen Flugzeuge der Welt.",
+    verdient: "Airbus verkauft Flugzeuge an Fluggesellschaften, die oft Jahre im Voraus bestellen. Dazu kommen Geld für Wartung und Ersatzteile.",
+    sitz: "Leiden, Niederlande (Zentrale in Toulouse, Frankreich)",
+    wusstest: "Teile für ein Airbus-Flugzeug werden in mehreren Ländern gebaut, auch in Hamburg. Ein Spezialflugzeug namens Beluga, das wie ein Wal aussieht, fliegt die großen Teile zwischen den Werken hin und her."
+  },
+  ITX: {
+    text: "Inditex ist der größte Modehändler der Welt. Zu ihm gehören Zara, Pull&Bear, Bershka, Massimo Dutti und Stradivarius.",
+    verdient: "Inditex verkauft Kleidung in Tausenden eigenen Läden und online. Neue Kollektionen kommen sehr schnell in die Läden, oft schon wenige Wochen nach dem Entwurf.",
+    sitz: "Arteixo, Spanien",
+    wusstest: "Gründer Amancio Ortega begann als Laufbursche in einem Hemdengeschäft. Den ersten Zara-Laden eröffnete er 1975."
+  },
+  NOVO: {
+    text: "Novo Nordisk ist ein dänischer Pharmakonzern. Er ist der weltgrößte Hersteller von Insulin für Menschen mit Diabetes und stellt Medikamente gegen starkes Übergewicht her.",
+    verdient: "Novo Nordisk verkauft seine Medikamente an Apotheken, Krankenhäuser und Krankenkassen in vielen Ländern.",
+    sitz: "Bagsværd bei Kopenhagen, Dänemark",
+    wusstest: "Die Mehrheit der Stimmrechte gehört einer Stiftung. Sie gibt einen Teil des Geldes für Forschung und gemeinnützige Zwecke aus."
+  },
+  META: {
+    text: "Meta betreibt Instagram, Facebook, WhatsApp und Messenger. Milliarden Menschen nutzen diese Apps jeden Tag. Außerdem baut Meta VR-Brillen der Marke Quest.",
+    verdient: "Die Apps sind für Nutzer kostenlos. Meta verdient fast sein ganzes Geld mit Werbung, die Firmen dort schalten.",
+    sitz: "Menlo Park, Kalifornien, USA",
+    wusstest: "Instagram und WhatsApp hat Meta nicht selbst erfunden, sondern 2012 und 2014 gekauft."
+  },
+  V: {
+    text: "Visa betreibt eines der größten Bezahlnetze der Welt. Wenn du mit einer Visa-Karte oder dem Handy bezahlst, sorgt Visa dafür, dass das Geld vom Konto beim Laden ankommt.",
+    verdient: "Bei jeder Zahlung bekommt Visa eine kleine Gebühr. Die Karten selbst gibt Visa nicht aus, das machen die Banken.",
+    sitz: "San Francisco, USA",
+    wusstest: "Visa vergibt selbst keine Kredite. Die Firma verdient nur daran, dass Geld durch ihr Netz fließt."
+  },
+  JPM: {
+    text: "JPMorgan Chase ist die größte Bank der USA. Sie führt Konten und Kreditkarten für Privatleute, gibt Kredite und berät große Firmen.",
+    verdient: "Die Bank verdient an Zinsen für Kredite, an Gebühren für Konten und Karten und an der Beratung von Firmen und reichen Kunden.",
+    sitz: "New York, USA",
+    wusstest: "Die Bank geht auf Vorgänger zurück, die über 200 Jahre alt sind. Einer davon gehörte dem Bankier John Pierpont Morgan."
+  },
+  BRKB: {
+    text: "Berkshire Hathaway ist eine Holding: eine Firma, die viele andere Firmen besitzt. Dazu gehören eine Versicherung, eine große Eisenbahn, Energieversorger und Marken wie Duracell und Dairy Queen. Außerdem hält sie Aktien von Firmen wie Apple und Coca-Cola.",
+    verdient: "Berkshire verdient an den Gewinnen der eigenen Firmen und an Dividenden und Kursgewinnen seiner Aktien.",
+    sitz: "Omaha, Nebraska, USA",
+    wusstest: "Berkshire wurde jahrzehntelang von Warren Buffett geführt, einem der bekanntesten Anleger der Welt. Eine A-Aktie kostet so viel wie ein Haus, deshalb gibt es die günstigere B-Aktie, die du im Club handelst."
+  },
+  PEP: {
+    text: "PepsiCo stellt Getränke und Snacks her. Bekannte Marken sind Pepsi, Lay's, Doritos und Quaker.",
+    verdient: "PepsiCo verkauft Getränke und Snacks an Supermärkte, Tankstellen, Restaurants und Kinos in sehr vielen Ländern.",
+    sitz: "Purchase, New York, USA",
+    wusstest: "Pepsi wurde in den 1890er-Jahren von einem Apotheker erfunden und hieß zuerst „Brad's Drink“."
+  },
+  SBUX: {
+    text: "Starbucks ist die größte Kaffeehauskette der Welt, mit Cafés in vielen Ländern.",
+    verdient: "Starbucks verkauft Kaffee, Tee, Getränke und Snacks in eigenen und lizenzierten Cafés und Kaffeebohnen über Supermärkte.",
+    sitz: "Seattle, USA",
+    wusstest: "Der Name stammt aus dem Roman „Moby Dick“: Starbuck heißt dort der Steuermann. Das erste Café öffnete 1971 in Seattle."
+  },
+  AMD: {
+    text: "AMD entwickelt Computerchips: Prozessoren für PCs und Server, Grafikchips und Chips für künstliche Intelligenz. Auch in der PlayStation und der Xbox steckt ein Chip von AMD.",
+    verdient: "AMD verkauft seine Chips an Computerhersteller, Spielkonsolen-Hersteller und Betreiber großer Rechenzentren.",
+    sitz: "Santa Clara, Kalifornien, USA",
+    wusstest: "AMD entwirft die Chips nur. Gebaut werden sie von Auftragsfertigern wie TSMC in Taiwan."
+  },
+  UBER: {
+    text: "Uber betreibt eine App, mit der man Fahrten bestellen kann, ähnlich wie ein Taxi. Mit Uber Eats lässt man sich Essen aus Restaurants liefern.",
+    verdient: "Uber behält von jeder Fahrt und jeder Lieferung einen Teil des Preises. Die Fahrer arbeiten meist auf eigene Rechnung.",
+    sitz: "San Francisco, USA",
+    wusstest: "Uber besitzt fast keine eigenen Autos. Die Firma verbindet nur Fahrgäste und Fahrer über die App."
+  },
+  ABNB: {
+    text: "Airbnb ist eine Plattform, auf der Menschen ihre Wohnung, ihr Haus oder ein Zimmer an Reisende vermieten.",
+    verdient: "Airbnb bekommt bei jeder Buchung eine Gebühr, von den Gästen und von den Gastgebern.",
+    sitz: "San Francisco, USA",
+    wusstest: "Die Gründer vermieteten 2007 Luftmatratzen in ihrer Wohnung, weil sie Geld für die Miete brauchten. Daher kommt der Name „Air Bed and Breakfast“."
+  },
+  TM: {
+    text: "Toyota ist einer der größten Autohersteller der Welt. Zur Firma gehört auch die Marke Lexus. Toyota war einer der ersten Hersteller von Hybridautos, zum Beispiel dem Prius.",
+    verdient: "Toyota verkauft Autos über Händler in fast allen Ländern der Welt und verdient außerdem an Ersatzteilen und Autokrediten.",
+    sitz: "Toyota City, Japan",
+    wusstest: "Toyota hat als Hersteller von Webstühlen angefangen. Die Stadt, in der die Firma sitzt, wurde nach ihr benannt."
+  },
+  SXR8: {
+    etf: true,
+    text: "Der „iShares Core S&P 500“ ist ein ETF, der den Index S&P 500 nachbildet. Mit einem Anteil bist du an 500 großen Firmen aus den USA beteiligt.",
+    verdient: "Drin stecken 500 große amerikanische Börsenfirmen, zum Beispiel Apple, Microsoft, Nvidia, Amazon und Coca-Cola. Firmen mit höherem Börsenwert haben ein größeres Gewicht.",
+    sitz: "Irland (Fonds), Anbieter: iShares von BlackRock",
+    wusstest: "Der S&P 500 gilt als wichtigster Aktienindex der USA. Viele Fachleute vergleichen ihre Anlagen mit ihm."
+  },
+  IS3N: {
+    etf: true,
+    text: "Der „iShares Core MSCI Emerging Markets IMI“ ist ein ETF mit Firmen aus Schwellenländern. Das sind Länder, deren Wirtschaft schnell wächst, die aber noch nicht so wohlhabend sind wie Deutschland oder die USA.",
+    verdient: "Drin stecken über 3.000 Firmen, vor allem aus China, Taiwan, Indien, Südkorea und Brasilien. Er ergänzt den MSCI World, in dem diese Länder fehlen.",
+    sitz: "Irland (Fonds), Anbieter: iShares von BlackRock",
+    wusstest: "Kurse in Schwellenländern schwanken oft stärker als in Industrieländern. Dafür hoffen Anleger dort auf mehr Wachstum."
   }
 };

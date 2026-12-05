@@ -114,6 +114,15 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
 .rang { font-size: 22px; width: 34px; text-align: center; flex: none; font-weight: 800; color: var(--leise); }
 .mini-pos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .mini-pos span { background: var(--grund); border-radius: 8px; padding: 2px 8px; font-size: 13px; }
+.nav a { position: relative; }
+.nav .punkt { position: absolute; top: 4px; left: 50%; margin-left: 8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #dc2626; color: #fff; font-size: 11px; line-height: 18px; font-weight: 700; }
+.brief { border-top: 1px solid var(--linie); padding: 12px 0; }
+.brief:first-child { border-top: 0; }
+.brief.neu { background: var(--blau-hell); margin: 0 -14px; padding: 12px 14px; }
+.brief .text { white-space: pre-wrap; word-wrap: break-word; margin: 6px 0 0; }
+.brief audio { width: 100%; margin-top: 8px; }
+textarea.eingabe { resize: vertical; min-height: 96px; font-family: inherit; }
+.aufnahme-an { background: #dc2626 !important; color: #fff !important; }
 .toast { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); background: #1f2933; color: #fff; padding: 11px 16px; border-radius: 14px; font-weight: 600; z-index: 30; max-width: 92%; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
 .schleier { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
 .dialog { background: #fff; width: 100%; max-width: 520px; border-radius: 22px 22px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); }
@@ -150,7 +159,8 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
   var S = {
     passwort: lies("bc-passwort"), kind: lies("bc-kind"), pin: lies("bc-pin"),
     stand: null, kinderAuswahl: null, pinEingabe: "", pinKind: null, pinMerken: true, fehler: "",
-    marktFilter: "Alle", suche: "", handelArt: "kauf", handelStueck: 1, zeitraum: "1mo", verlauf: {}, lektion: null, offen: {}, lern: null, wdhRunde: null
+    marktFilter: "Alle", suche: "", handelArt: "kauf", handelStueck: 1, zeitraum: "1mo", verlauf: {}, lektion: null, offen: {}, lern: null, wdhRunde: null,
+    post: null, postArt: "", postAn: "alle", postText: "", aufnahme: null, audioQuelle: {}
   };
   if (window.BC_DEMO && window.BC_DEMO_EINRICHTEN) window.BC_DEMO_EINRICHTEN();
 
@@ -206,7 +216,7 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
     }, function () { laedt = false; S.ladeFehler = "Keine Verbindung zum Club-Server. Bist du online?"; if (!stumm) toast(S.ladeFehler); });
   }
   function abmelden(passwortAuch) {
-    S.kind = null; S.pin = null; S.lern = null; S.lektion = null; S.wdhRunde = null; schreib("bc-kind", null); schreib("bc-pin", null);
+    S.kind = null; S.pin = null; S.lern = null; S.lektion = null; S.wdhRunde = null; S.post = null; S.postVersucht = false; S.postText = ""; S.postArt = ""; S.aufnahme = null; S.audioQuelle = {}; schreib("bc-kind", null); schreib("bc-pin", null);
     if (passwortAuch) { S.passwort = null; schreib("bc-passwort", null); S.stand = null; }
     geh("#/");
   }
@@ -265,6 +275,101 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
       S.lernLaedt = false;
       if (r.ok && r.wdh) { S.lern = r; S.lernVersuch = 0; var h = location.hash || "#/"; if (h === "#/" || h === "#/lernen" || (h.indexOf("#/lektion/") === 0 && !(S.lektion && h === "#/lektion/" + S.lektion.id))) zeichne(); }
     }, function () { S.lernLaedt = false; });
+  }
+  // ---------- Post ----------
+  var POST_ARTEN = { "nicht-gut": "👎 Finde ich nicht gut", "verstehe-nicht": "🤔 Verstehe ich nicht", "mehr-wissen": "🔍 Will ich mehr wissen", "sonstiges": "💬 Sonstiges", "nachricht": "✉️ Nachricht" };
+  function postLaden() {
+    if (S.postLaedt || !S.kind || !S.pin) return Promise.resolve();
+    S.postLaedt = true;
+    return mitPin("post").then(function (r) {
+      S.postLaedt = false;
+      if (r.ok) {
+        var alt = S.post ? S.post.neu : -1, warLeer = !S.post;
+        S.post = r;
+        if (r.eltern && r.empfaenger.indexOf(S.postAn) < 0) S.postAn = "alle";
+        if (location.hash === "#/post") postGelesenMelden();
+        if ((warLeer || alt !== r.neu) && !postBeschaeftigt() && !document.querySelector(".schleier") && (location.hash || "#/").indexOf("#/lektion/") !== 0) zeichne();
+      }
+    }, function () { S.postLaedt = false; });
+  }
+  function postBeschaeftigt() {
+    var a = document.activeElement;
+    return location.hash === "#/post" && (!!S.postText || !!S.aufnahme || !!S.postSendet || (a && a.tagName === "TEXTAREA"));
+  }
+  function postGelesenMelden() {
+    if (!S.post || !S.post.neu || S.gelesenLaeuft) return;
+    var ids = S.post.nachrichten.filter(function (m) { return !m.gelesen; }).map(function (m) { return m.id; });
+    if (!ids.length) return;
+    S.gelesenLaeuft = true;
+    setTimeout(function () {
+      mitPin("postGelesen", { ids: ids }).then(function (r) {
+        S.gelesenLaeuft = false;
+        if (r.ok) { S.post = r; if (!postBeschaeftigt()) zeichne(); }
+      }, function () { S.gelesenLaeuft = false; });
+    }, 2500);
+  }
+  function kannAufnehmen() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+  function minSek(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+  function aufnahmeStarten() {
+    if (!kannAufnehmen()) { toast("Aufnehmen geht auf diesem Gerät leider nicht."); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (strom) {
+      var typen = ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm"], typ = "";
+      for (var i = 0; i < typen.length; i++) { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(typen[i])) { typ = typen[i]; break; } }
+      var rec;
+      try { rec = typ ? new MediaRecorder(strom, { mimeType: typ, audioBitsPerSecond: 48000 }) : new MediaRecorder(strom); } catch (e) { rec = new MediaRecorder(strom); }
+      var teile = [], start = Date.now();
+      S.aufnahme = { laeuft: true, rec: rec, start: start };
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) teile.push(e.data); };
+      rec.onstop = function () {
+        strom.getTracks().forEach(function (t) { t.stop(); });
+        clearInterval(S.aufnahmeUhr);
+        var mime = (rec.mimeType || typ || "audio/mp4").split(";")[0];
+        var blob = new Blob(teile, { type: mime }), sek = (Date.now() - start) / 1000;
+        var leser = new FileReader();
+        leser.onload = function () {
+          var url = String(leser.result);
+          S.aufnahme = { laeuft: false, mime: mime, b64: url.slice(url.indexOf(",") + 1), url: URL.createObjectURL(blob), sek: sek };
+          zeichne();
+        };
+        leser.readAsDataURL(blob);
+      };
+      rec.start(1000);
+      S.aufnahmeUhr = setInterval(function () {
+        var s = (Date.now() - start) / 1000, el = document.getElementById("aufnahme-zeit");
+        if (el) el.textContent = minSek(s);
+        if (s >= 120 && rec.state === "recording") rec.stop();
+      }, 500);
+      zeichne();
+    }, function () { toast("Das Mikrofon ist nicht freigegeben."); });
+  }
+  function postSenden() {
+    if (S.postSendet) return;
+    var text = S.postText.trim(), a = S.aufnahme && !S.aufnahme.laeuft ? S.aufnahme : null;
+    if (!text && !a) { toast("Schreib erst etwas oder nimm eine Sprachnachricht auf."); return; }
+    if (S.post && !S.post.eltern && !S.postArt) { toast("Wähle oben aus, worum es geht."); return; }
+    S.postSendet = true; zeichne();
+    var extra = { text: text, art: S.postArt, an: S.postAn };
+    if (a) { extra.audio = a.b64; extra.mime = a.mime; }
+    mitPin("postSenden", extra).then(function (r) {
+      S.postSendet = false;
+      if (r.ok) { S.post = r; S.postText = ""; S.postArt = ""; S.aufnahme = null; toast("✉️ Nachricht verschickt!"); }
+      else toast(r.text || "Das hat nicht geklappt.");
+      zeichne();
+    }, function () { S.postSendet = false; toast("Keine Verbindung. Deine Nachricht ist noch da, versuch es gleich nochmal."); zeichne(); });
+  }
+  function audioLaden(id) {
+    S.audioQuelle[id] = "laedt"; zeichne();
+    mitPin("audio", { id: id }).then(function (r) {
+      if (!r.ok) { delete S.audioQuelle[id]; toast(r.text || "Die Sprachnachricht ließ sich nicht laden."); zeichne(); return; }
+      var src = "data:" + r.mime + ";base64," + r.daten;
+      try {
+        var bin = atob(r.daten), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        src = URL.createObjectURL(new Blob([bytes], { type: r.mime }));
+      } catch (e) { }
+      S.audioQuelle[id] = src; zeichne();
+      var el = document.getElementById("audio-" + id); if (el && el.play) { try { el.play(); } catch (e) { } }
+    }, function () { delete S.audioQuelle[id]; toast("Keine Verbindung."); zeichne(); });
   }
   function wiederholungStarten() {
     var m = fragenIndex();
@@ -352,8 +457,10 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
     h += "</div>";
     if (window.BC_DEMO) h += '<div class="demo-band">Demo-Modus: ausgedachte Kurse, nichts wird gespeichert außer auf diesem Gerät.</div>';
     h += inhalt;
-    var tabs = [["#/", "🏠", "Start"], ["#/lernen", "📚", "Lernen"], ["#/markt", "🛒", "Markt"], ["#/depot", "💼", "Depot"], ["#/club", "🏆", "Club"]];
-    h += '<nav class="nav">' + tabs.map(function (t) { return '<a href="' + t[0] + '" class="' + (aktiv === t[0] ? "an" : "") + '"><span>' + t[1] + "</span>" + t[2] + "</a>"; }).join("") + "</nav>";
+    var tabs = [["#/", "🏠", "Start"], ["#/lernen", "📚", "Lernen"], ["#/markt", "🛒", "Markt"], ["#/depot", "💼", "Depot"], ["#/club", "🏆", "Club"], ["#/post", "✉️", "Post"]];
+    var neu = S.post ? S.post.neu : 0;
+    h += '<nav class="nav">' + tabs.map(function (t) { return '<a href="' + t[0] + '" class="' + (aktiv === t[0] ? "an" : "") + '"><span>' + t[1] + "</span>" + t[2] +
+      (t[0] === "#/post" && neu ? '<b class="punkt">' + neu + "</b>" : "") + "</a>"; }).join("") + "</nav>";
     return h;
   }
 
@@ -364,7 +471,7 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
       '<div class="karte"><form data-form="passwort"><label class="leise" for="pw">Familien-Passwort</label>' +
       '<input id="pw" class="eingabe" type="password" autocomplete="current-password" autocapitalize="off" style="margin:6px 0 12px">' +
       '<div class="fehler">' + esc(S.fehler) + '</div><button class="knopf breit">Los geht\'s</button></form></div>' +
-      (window.BC_DEMO ? '<p class="leise klein" style="text-align:center">Demo: Passwort „demo“, PINs 1111, 2222, 3333.</p>' : "");
+      (window.BC_DEMO ? '<p class="leise klein" style="text-align:center">Demo: Passwort „demo“, PINs 1111, 2222, 3333, Eltern 9999.</p>' : "");
   }
   function seiteWer() {
     var k = S.kinderAuswahl || [];
@@ -415,6 +522,7 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
       '<div class="fortschritt" style="margin:10px 0 12px"><i style="width:' + (BC.lektionen.length ? fertig / BC.lektionen.length * 100 : 0) + '%"></i></div>' +
       (n && neuGesperrt(d, n) ? '<a class="knopf breit" href="#/lektion/wiederholen">🔁 Erst wiederholen, dann: ' + esc(n.titel) + "</a>" :
         n ? '<a class="knopf breit" href="#/lektion/' + n.id + '">' + esc(n.emoji) + " Weiter: " + esc(n.titel) + "</a>" : '<p>🏆 Du hast alle Lektionen geschafft! Du hast den Börsen-Führerschein.</p>') + "</div>";
+    if (S.post && S.post.neu) h += '<a href="#/post" class="karte" style="display:block;text-decoration:none;color:inherit;background:var(--blau-hell)"><b>✉️ Du hast ' + (S.post.neu === 1 ? "eine neue Nachricht" : S.post.neu + " neue Nachrichten") + '</b><div class="leise klein">Tippen zum Lesen</div></a>';
     h += wdhKarte() + extrasKarte();
     if (!d.handelFrei) h += '<div class="schloss karte">🔒 <b>Kaufen und Verkaufen</b> wird frei, sobald du die Lektion „' + esc(lektionNamen(S.stand.handelAb)) + '“ geschafft hast. Bis dahin kannst du schon im Markt stöbern.</div>';
     var akt = S.stand.aktien.filter(function (a) { return a.kurs && a.vortag; }).slice().sort(function (a, b) { return tagPlus(b) - tagPlus(a); });
@@ -619,14 +727,15 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
 
   // ---------- Markt ----------
   function seiteMarkt() {
-    var filter = ["Alle", "Deutschland", "USA", "Welt", "ETFs", "Meine"];
+    var filter = ["Alle", "Deutschland", "Europa", "USA", "Asien", "ETFs", "Meine"];
     var d = meinDepot(), meine = {};
     if (d) d.positionen.forEach(function (p) { meine[p.id] = p.stueck; });
     var liste = S.stand.aktien.filter(function (a) {
       var f = S.marktFilter;
       if (f === "Deutschland" && (a.land !== "Deutschland" || a.art === "ETF")) return false;
       if (f === "USA" && a.land !== "USA") return false;
-      if (f === "Welt" && (a.land === "Deutschland" || a.land === "USA" || a.art === "ETF")) return false;
+      if (f === "Europa" && (a.land === "Deutschland" || a.land === "USA" || a.land === "Japan" || a.land === "Welt" || a.art === "ETF")) return false;
+      if (f === "Asien" && a.land !== "Japan") return false;
       if (f === "ETFs" && a.art !== "ETF") return false;
       if (f === "Meine" && !meine[a.id]) return false;
       if (S.suche && a.name.toLowerCase().indexOf(S.suche.toLowerCase()) < 0) return false;
@@ -756,6 +865,43 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
   }
 
   // ---------- Club ----------
+  function seitePost() {
+    var P = S.post, h = "<h1>✉️ Post</h1>";
+    if (!P) { if (!S.postLaedt) postLaden(); return rahmen(h + '<div class="laden">Post wird geladen …</div>', "#/post"); }
+    if (P.eltern && P.pinGeteilt) {
+      return rahmen(h + '<div class="schloss karte">🔒 Deine PIN ist dieselbe wie bei einem Kind. Damit niemand deine Post liest, trag dir im Blatt „Kinder“ eine eigene PIN ein und melde dich neu an.</div>', "#/post");
+    }
+    var namen = P.elternNamen.length ? P.elternNamen.join(" und ") : "deine Eltern";
+    h += '<div class="karte">';
+    if (P.eltern) {
+      h += '<h3>Nachricht schreiben</h3><p class="leise klein" style="margin:0 0 8px">An wen?</p><div class="chips">' +
+        ["alle"].concat(P.empfaenger).map(function (n) { return '<button class="chip ' + (S.postAn === n ? "an" : "") + '" data-aktion="post-an" data-wert="' + esc(n) + '">' + (n === "alle" ? "📣 Alle" : esc(n)) + "</button>"; }).join("") + "</div>";
+    } else {
+      h += "<h3>Schreib an " + esc(namen) + '</h3><p class="leise klein" style="margin:0 0 8px">Nur ' + esc(namen) + ' liest das, die anderen Kinder nicht. Worum geht es?</p><div class="chips">' +
+        ["nicht-gut", "verstehe-nicht", "mehr-wissen", "sonstiges"].map(function (k) { return '<button class="chip ' + (S.postArt === k ? "an" : "") + '" data-aktion="post-art" data-wert="' + k + '">' + POST_ARTEN[k] + "</button>"; }).join("") + "</div>";
+    }
+    h += '<textarea class="eingabe" data-eingabe="posttext" maxlength="1000" rows="4" placeholder="' + (P.eltern ? "Deine Nachricht …" : "Was möchtest du sagen? Zum Beispiel: welche Lektion, welche Frage?") + '">' + esc(S.postText) + "</textarea>";
+    var A = S.aufnahme;
+    if (A && A.laeuft) h += '<p><button class="knopf breit aufnahme-an" data-aktion="aufnahme-stopp">⏹ Aufnahme beenden · <span id="aufnahme-zeit">' + minSek((Date.now() - A.start) / 1000) + "</span></button></p>";
+    else if (A) h += '<div style="margin:10px 0"><div class="reihe"><span class="wachsen">🎤 Sprachnachricht (' + minSek(A.sek) + ')</span><button class="chip" data-aktion="aufnahme-weg">🗑 Verwerfen</button></div><audio controls src="' + A.url + '" style="width:100%;margin-top:6px"></audio></div>';
+    else if (kannAufnehmen()) h += '<p><button class="knopf zweit breit" data-aktion="aufnahme-start">🎤 Sprachnachricht aufnehmen</button></p>';
+    else h += '<p class="leise klein">Sprachnachrichten aufnehmen geht auf diesem Gerät nicht, anhören schon.</p>';
+    h += '<button class="knopf breit" data-aktion="post-senden"' + (S.postSendet || (A && A.laeuft) ? " disabled" : "") + ">" + (S.postSendet ? "Wird verschickt …" : "Abschicken ✉️") + "</button></div>";
+    var liste = P.nachrichten;
+    h += '<div class="karte" style="padding:4px 14px">';
+    if (!liste.length) h += '<p class="leise" style="padding:10px 0">Noch keine Nachrichten.</p>';
+    liste.forEach(function (m) {
+      var kopf = m.eigen ? "Du → " + (m.an === "Eltern" ? namen : m.an === "alle" ? "alle" : m.an) : m.von + (m.an === "alle" ? " → alle" : P.eltern && m.an !== "Eltern" ? " → " + m.an : "");
+      var q = S.audioQuelle[m.id];
+      h += '<div class="brief' + (m.gelesen ? "" : " neu") + '"><div class="reihe"><b class="wachsen">' + esc(kopf) + "</b>" + (m.gelesen ? "" : '<span class="pille plus">Neu</span>') + "</div>" +
+        '<div class="leise klein">' + datum(m.zeit) + (m.art !== "nachricht" ? " · " + esc(POST_ARTEN[m.art] || m.art) : "") + "</div>" +
+        (m.text ? '<p class="text">' + esc(m.text) + "</p>" : "") +
+        (m.audio ? (q && q !== "laedt" ? '<audio id="audio-' + esc(m.id) + '" controls src="' + q + '"></audio>' :
+          '<p style="margin:8px 0 0"><button class="chip" data-aktion="audio" data-wert="' + esc(m.id) + '">' + (q === "laedt" ? "Lädt …" : "▶ Sprachnachricht anhören") + "</button></p>") : "") + "</div>";
+    });
+    h += "</div>";
+    return rahmen(h, "#/post");
+  }
   function seiteClub() {
     var rl = rangliste(), medaille = ["🥇", "🥈", "🥉"];
     var h = '<h1>🏆 Der Club</h1><p class="leise">Alle haben mit Spielgeld angefangen. Hier siehst du, wie sich die Depots entwickeln. Tipp ein Depot an, um alle Aktien zu sehen.</p>';
@@ -822,6 +968,7 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
     }
     if (!meinDepot()) { abmelden(false); return; }
     if (!S.lern) lernstandLaden();
+    if (!S.post && !S.postLaedt && !S.postVersucht) { S.postVersucht = true; postLaden(); }
     var seite = teile[0] || "";
     var html;
     if (seite === "lernen") html = seiteLernen();
@@ -830,6 +977,7 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
     else if (seite === "aktie") html = seiteAktie(teile[1]);
     else if (seite === "depot") html = seiteDepot();
     else if (seite === "club") html = seiteClub();
+    else if (seite === "post") html = seitePost();
     else html = seiteStart();
     app.innerHTML = html;
   }
@@ -904,9 +1052,17 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
     else if (a === "anderes-kind") { S.pinKind = null; S.fehler = ""; geh("#/"); }
     else if (a === "pw-neu") { S.kinderAuswahl = null; abmelden(true); }
     else if (a === "neu-laden") location.reload();
+    else if (a === "post-art") { S.postArt = el.getAttribute("data-wert"); zeichne(); }
+    else if (a === "post-an") { S.postAn = el.getAttribute("data-wert"); zeichne(); }
+    else if (a === "post-senden") postSenden();
+    else if (a === "aufnahme-start") aufnahmeStarten();
+    else if (a === "aufnahme-stopp") { if (S.aufnahme && S.aufnahme.rec && S.aufnahme.rec.state === "recording") S.aufnahme.rec.stop(); }
+    else if (a === "aufnahme-weg") { S.aufnahme = null; zeichne(); }
+    else if (a === "audio") audioLaden(el.getAttribute("data-wert"));
   });
   document.addEventListener("input", function (e) {
     var k = e.target.getAttribute && e.target.getAttribute("data-eingabe");
+    if (k === "posttext") { S.postText = e.target.value; return; }
     if (k === "suche") {
       S.suche = e.target.value;
       var pos = e.target.selectionStart; zeichne();
@@ -919,6 +1075,7 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
   });
   window.addEventListener("hashchange", function () {
     var h = location.hash;
+    if (h === "#/post") { postGelesenMelden(); postLaden(); }
     if (h.indexOf("#/aktie/") !== 0) { S.handelArt = "kauf"; S.handelStueck = 1; }
     if (h === "#/lektion/wiederholen" && S.lektion && S.lektion.id === "wiederholen" && S.lektion.fertig) S.lektion = null; // neue Runde
     zeichne(); window.scrollTo(0, 0);
@@ -927,7 +1084,9 @@ mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
     if (document.hidden || !S.stand || !S.kind) return;
     var h = location.hash;
     var aktiv = document.activeElement;
-    if (document.querySelector(".schleier") || h.indexOf("#/lektion/") === 0 || (aktiv && aktiv.tagName === "INPUT")) return;
+    if (document.querySelector(".schleier") || h.indexOf("#/lektion/") === 0 || (aktiv && (aktiv.tagName === "INPUT" || aktiv.tagName === "TEXTAREA"))) return;
+    postLaden();
+    if (postBeschaeftigt()) return;
     if (S.lern && S.lern.heute && S.stand && S.stand.zeit && S.stand.zeit.slice(0, 10) !== S.lern.heute) S.lern = null; // neuer Tag
     standLaden(true).then(function () { if (location.hash === h && !document.querySelector(".schleier")) zeichne(); if (!S.lern) lernstandLaden(); });
   }

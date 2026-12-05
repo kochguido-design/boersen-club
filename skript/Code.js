@@ -3,7 +3,7 @@
 // Enthält keine Passwörter oder Namen: Die stehen nur in der Tabelle (Blätter „Einstellungen“ und „Kinder“).
 // Läuft auch im Browser (Demo-Modus, skript/demo.js stellt dann SpreadsheetApp & Co. nach).
 
-var BC_VERSION = 3;
+var BC_VERSION = 4;
 var ZONE = "Europe/Berlin";
 var KURS_CACHE_SEK = 600;          // Kurse höchstens alle 10 Minuten neu holen
 var MAX_STUECK = 10000;
@@ -18,7 +18,8 @@ var BLAETTER = {
   Lernen: ["Zeit", "Kind", "Lektion", "Sterne", "Von", "Bestanden"],
   Verlauf: ["Datum", "Kind", "Depotwert €", "Bargeld €"],
   Antworten: ["Zeit", "Kind", "Quelle", "Lektion", "Frage", "Richtig", "Text"],
-  Extras: ["ID", "Kind", "Titel", "Emoji", "Grund", "Inhalt", "Erstellt", "Erledigt", "Sterne", "Von"]
+  Extras: ["ID", "Kind", "Titel", "Emoji", "Grund", "Inhalt", "Erstellt", "Erledigt", "Sterne", "Von"],
+  Post: ["ID", "Zeit", "Von", "An", "Art", "Text", "Audio", "Gelesen"]
 };
 
 var EINSTELLUNGEN = [
@@ -26,6 +27,7 @@ var EINSTELLUNGEN = [
   ["Startgeld", 1000, "Spielgeld in € für jedes neue Kind (pro Kind im Blatt „Kinder“ änderbar)."],
   ["Gebühr", 1, "Gebühr in € pro Kauf oder Verkauf."],
   ["Handel ab Lektion", "musterdepot", "Handeln geht erst, wenn diese Lektion geschafft ist. Leer = sofort."],
+  ["Eltern", "", "Diese Namen lesen die Post der Kinder und können allen schreiben, mit Komma getrennt. Sie brauchen eine eigene PIN, die kein Kind hat."],
   ["Handel sofort für", "", "Diese Namen dürfen ohne Lektion sofort handeln, mit Komma getrennt (z. B. für Eltern). Leer = niemand."],
   ["Bestehen ab %", 60, "So viel Prozent der Quizfragen muss ein Kind beim ersten Versuch richtig haben, damit die nächste Lektion frei wird."],
   ["Wiederholen ab", 10, "Sind so viele Wiederholungsfragen fällig, wird erst wiederholt, bevor eine neue Lektion frei wird."],
@@ -73,7 +75,41 @@ var AKTIEN_START = [
   ["NTDO", "Nintendo", "🍄", "7974.T", "TYO:7974", "Japan", "Aktie"],
   ["SONY", "Sony", "🎮", "6758.T", "TYO:6758", "Japan", "Aktie"],
   ["EUNL", "ETF MSCI World", "🌍", "EUNL.DE", "ETR:EUNL", "Welt", "ETF"],
-  ["EXS1", "ETF DAX", "🇩🇪", "EXS1.DE", "ETR:EXS1", "Deutschland", "ETF"]
+  ["EXS1", "ETF DAX", "🇩🇪", "EXS1.DE", "ETR:EXS1", "Deutschland", "ETF"],
+  // ab Dezember 2026 ergänzt (einrichten() hängt fehlende an)
+  ["IFX", "Infineon", "🔌", "IFX.DE", "ETR:IFX", "Deutschland", "Aktie"],
+  ["BAS", "BASF", "🧪", "BAS.DE", "ETR:BAS", "Deutschland", "Aktie"],
+  ["BAYN", "Bayer", "💊", "BAYN.DE", "ETR:BAYN", "Deutschland", "Aktie"],
+  ["HEN3", "Henkel (Persil)", "🧽", "HEN3.DE", "ETR:HEN3", "Deutschland", "Aktie"],
+  ["DBK", "Deutsche Bank", "🏦", "DBK.DE", "ETR:DBK", "Deutschland", "Aktie"],
+  ["DB1", "Deutsche Börse", "📈", "DB1.DE", "ETR:DB1", "Deutschland", "Aktie"],
+  ["EOAN", "E.ON", "💡", "EOAN.DE", "ETR:EOAN", "Deutschland", "Aktie"],
+  ["BOSS", "Hugo Boss", "👔", "BOSS.DE", "ETR:BOSS", "Deutschland", "Aktie"],
+  ["PGHN", "Partners Group", "🤝", "PGHN.SW", "SWX:PGHN", "Schweiz", "Aktie"],
+  ["ROG", "Roche", "🔬", "RO.SW", "SWX:RO", "Schweiz", "Aktie"],
+  ["NOVN", "Novartis", "💉", "NOVN.SW", "SWX:NOVN", "Schweiz", "Aktie"],
+  ["UBSG", "UBS", "💰", "UBSG.SW", "SWX:UBSG", "Schweiz", "Aktie"],
+  ["ZURN", "Zurich Versicherung", "☂️", "ZURN.SW", "SWX:ZURN", "Schweiz", "Aktie"],
+  ["LOGN", "Logitech", "🖱️", "LOGN.SW", "SWX:LOGN", "Schweiz", "Aktie"],
+  ["UHR", "Swatch Group", "⌚", "UHR.SW", "SWX:UHR", "Schweiz", "Aktie"],
+  ["SIKA", "Sika", "🏗️", "SIKA.SW", "SWX:SIKA", "Schweiz", "Aktie"],
+  ["MC", "LVMH (Louis Vuitton)", "👜", "MC.PA", "EPA:MC", "Frankreich", "Aktie"],
+  ["OR", "L'Oréal", "💄", "OR.PA", "EPA:OR", "Frankreich", "Aktie"],
+  ["AIR", "Airbus", "🛫", "AIR.PA", "EPA:AIR", "Frankreich", "Aktie"],
+  ["ITX", "Inditex (Zara)", "👗", "ITX.MC", "BME:ITX", "Spanien", "Aktie"],
+  ["NOVO", "Novo Nordisk", "🩺", "NOVO-B.CO", "CPH:NOVO-B", "Dänemark", "Aktie"],
+  ["META", "Meta (Instagram)", "📸", "META", "NASDAQ:META", "USA", "Aktie"],
+  ["V", "Visa", "💳", "V", "NYSE:V", "USA", "Aktie"],
+  ["JPM", "JPMorgan Chase", "🏛️", "JPM", "NYSE:JPM", "USA", "Aktie"],
+  ["BRKB", "Berkshire Hathaway", "🧓", "BRK-B", "NYSE:BRK.B", "USA", "Aktie"],
+  ["PEP", "PepsiCo", "🥨", "PEP", "NASDAQ:PEP", "USA", "Aktie"],
+  ["SBUX", "Starbucks", "☕", "SBUX", "NASDAQ:SBUX", "USA", "Aktie"],
+  ["AMD", "AMD", "🖥️", "AMD", "NASDAQ:AMD", "USA", "Aktie"],
+  ["UBER", "Uber", "🚕", "UBER", "NYSE:UBER", "USA", "Aktie"],
+  ["ABNB", "Airbnb", "🏠", "ABNB", "NASDAQ:ABNB", "USA", "Aktie"],
+  ["TM", "Toyota", "🚘", "7203.T", "TYO:7203", "Japan", "Aktie"],
+  ["SXR8", "ETF S&P 500 (USA)", "🇺🇸", "SXR8.DE", "ETR:SXR8", "USA", "ETF"],
+  ["IS3N", "ETF Schwellenländer", "🌏", "IS3N.DE", "ETR:IS3N", "Welt", "ETF"]
 ];
 
 var DEVISEN = { USD: "EURUSD=X", JPY: "EURJPY=X", CHF: "EURCHF=X", GBP: "EURGBP=X", DKK: "EURDKK=X", SEK: "EURSEK=X" };
@@ -103,6 +139,10 @@ function doPost(e) {
     if (a === "lernstand") return antwort(lernstand(einst, kind));
     if (a === "antworten") { antwortenSchreiben(kind, "wiederholung", "", d.antworten); return antwort(lernstand(einst, kind)); }
     if (a === "extra") return antwort(extraSpeichern(einst, kind, d));
+    if (a === "post") return antwort(post(einst, kind));
+    if (a === "postSenden") return antwort(postSenden(einst, kind, d));
+    if (a === "postGelesen") return antwort(postGelesen(einst, kind, d));
+    if (a === "audio") return antwort(postAudio(einst, kind, d));
     return antwort({ ok: false, fehler: "Unbekannte Aktion" });
   } catch (err) {
     return antwort({ ok: false, fehler: err && err.nutzer ? "nutzer" : "server", pin: !!(err && err.pin), text: err && err.nutzer ? err.message : "Server-Fehler: " + (err && err.message ? err.message : err) });
@@ -590,6 +630,131 @@ function extraSpeichern(einst, kind, d) {
   return lernstand(einst, kind);
 }
 
+// ---------- Post ----------
+// Kinder schreiben an die Eltern (An = "Eltern"), Eltern schreiben an ein Kind oder an "alle".
+// Sprachnachrichten liegen als Datei im Drive-Ordner „Börsen-Club – Sprachnachrichten“, in der Tabelle steht nur die Datei-ID.
+
+var POST_ARTEN = { "nicht-gut": "👎 Finde ich nicht gut", "verstehe-nicht": "🤔 Verstehe ich nicht", "mehr-wissen": "🔍 Will ich mehr wissen", "sonstiges": "💬 Sonstiges", "nachricht": "✉️ Nachricht" };
+var POST_ORDNER_NAME = "Börsen-Club – Sprachnachrichten";
+var POST_MAX_TEXT = 1000, POST_MAX_AUDIO = 6000000, POST_PRO_TAG = 20;
+
+function elternNamen(einst) {
+  var n = {};
+  String(einst.Eltern || "").split(",").forEach(function (x) { x = x.trim().toLowerCase(); if (x) n[x] = true; });
+  return n;
+}
+function istEltern(einst, kind) { return !!elternNamen(einst)[kind.name.toLowerCase()]; }
+function pinGeteilt(kind) { // Eltern brauchen eine eigene PIN, sonst könnte jedes Kind ihre Post lesen
+  var geteilt = false;
+  kinderListe().forEach(function (k) { if (k.name !== kind.name && pinGleich(k.pin, kind.pin)) geteilt = true; });
+  return geteilt;
+}
+function postListe() {
+  return zeilen("Post").filter(function (z) { return z[0] && z[2]; }).map(function (z, i) {
+    var text = String(z[5] || "");
+    if (/^'[=+\-@]/.test(text)) text = text.slice(1);
+    return { id: String(z[0]), nr: i, zeit: alsText(z[1]), von: String(z[2]), an: String(z[3]), art: String(z[4] || "nachricht"), text: text,
+      audio: String(z[6] || ""), gelesen: String(z[7] || "").split(",").map(function (x) { return x.trim(); }).filter(function (x) { return x; }) };
+  });
+}
+function postSichtbar(einst, kind, m) {
+  if (m.von === kind.name || m.an === kind.name || m.an === "alle") return true;
+  return m.an === "Eltern" && istEltern(einst, kind);
+}
+function post(einst, kind) {
+  var eltern = istEltern(einst, kind), en = elternNamen(einst);
+  var kinder = kinderListe(), namen = kinder.map(function (k) { return k.name; });
+  var elternListe = namen.filter(function (n) { return en[n.toLowerCase()]; });
+  if (eltern && pinGeteilt(kind)) return { ok: true, eltern: true, pinGeteilt: true, nachrichten: [], neu: 0, elternNamen: elternListe, empfaenger: [] };
+  var liste = postListe().filter(function (m) { return postSichtbar(einst, kind, m); }).map(function (m) {
+    return { id: m.id, nr: m.nr, zeit: m.zeit, von: m.von, an: m.an, art: m.art, text: m.text, audio: !!m.audio, eigen: m.von === kind.name,
+      gelesen: m.von === kind.name || m.gelesen.indexOf(kind.name) >= 0 };
+  });
+  liste.sort(function (a, b) { return a.zeit < b.zeit ? 1 : a.zeit > b.zeit ? -1 : b.nr - a.nr; });
+  var neu = liste.filter(function (m) { return !m.gelesen; }).length;
+  return { ok: true, eltern: eltern, pinGeteilt: false, nachrichten: liste.slice(0, 150), neu: neu, elternNamen: elternListe,
+    empfaenger: eltern ? namen.filter(function (n) { return !en[n.toLowerCase()]; }) : [] };
+}
+function postOrdner() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty("POSTORDNER");
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { } }
+  var it = DriveApp.getFoldersByName(POST_ORDNER_NAME);
+  var o = it.hasNext() ? it.next() : DriveApp.createFolder(POST_ORDNER_NAME);
+  p.setProperty("POSTORDNER", o.getId());
+  return o;
+}
+function postSenden(einst, kind, d) {
+  var eltern = istEltern(einst, kind);
+  if (eltern && pinGeteilt(kind)) throw nutzerFehler("Deine PIN ist dieselbe wie bei einem Kind. Trag dir in der Tabelle eine eigene PIN ein, dann kannst du Post schreiben.");
+  var text = String(d.text == null ? "" : d.text).replace(/\r/g, "").trim().slice(0, POST_MAX_TEXT);
+  var audio = String(d.audio || "");
+  if (audio.length > POST_MAX_AUDIO) throw nutzerFehler("Die Sprachnachricht ist zu lang. Bitte höchstens 2 Minuten.");
+  if (!text && !audio) throw nutzerFehler("Schreib erst etwas oder nimm eine Sprachnachricht auf.");
+  var an, art;
+  if (eltern) {
+    an = String(d.an || "");
+    var gibt = an === "alle";
+    kinderListe().forEach(function (k) { if (k.name === an) gibt = true; });
+    if (!gibt) throw nutzerFehler("Bitte wähle aus, an wen die Nachricht geht.");
+    art = "nachricht";
+  } else {
+    an = "Eltern";
+    art = POST_ARTEN[d.art] && d.art !== "nachricht" ? d.art : "sonstiges";
+    if (!Object.keys(elternNamen(einst)).length) throw nutzerFehler("Im Club ist noch niemand eingetragen, der die Post liest.");
+  }
+  var tag = heute(), heuteAnzahl = 0;
+  postListe().forEach(function (m) { if (m.von === kind.name && m.zeit.slice(0, 10) === tag) heuteAnzahl++; });
+  if (heuteAnzahl >= POST_PRO_TAG) throw nutzerFehler("Du hast heute schon viele Nachrichten geschickt. Morgen geht es weiter.");
+  var datei = null, mime = /^audio\/[a-z0-9.+-]+$/i.test(String(d.mime || "")) ? String(d.mime).split(";")[0] : "audio/mp4";
+  var id = "p" + Utilities.formatDate(new Date(), ZONE, "yyyyMMddHHmmss") + Math.floor(Math.random() * 1000);
+  if (audio) {
+    var endung = /webm/.test(mime) ? "webm" : /ogg/.test(mime) ? "ogg" : /mpeg/.test(mime) ? "mp3" : /wav/.test(mime) ? "wav" : "m4a";
+    var blob = Utilities.newBlob(Utilities.base64Decode(audio), mime, "Sprachnachricht_" + kind.name + "_" + id + "." + endung);
+    datei = postOrdner().createFile(blob);
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    blatt("Post").appendRow([id, jetzt(), kind.name, an, art, (/^[=+\-@]/.test(text) ? "'" + text : text), datei ? datei.getId() : "", ""]);
+  } finally { lock.releaseLock(); }
+  if (!eltern) {
+    try {
+      var adresse = String(einst["Bericht an"] || "").trim() || Session.getEffectiveUser().getEmail();
+      var mail = { to: adresse, name: "Börsen-Club", subject: "Börsen-Club: " + kind.name + " schreibt dir (" + POST_ARTEN[art].replace(/^\S+ /, "") + ")",
+        htmlBody: '<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5"><p><b>' + html(kind.name) + "</b> · " + html(POST_ARTEN[art]) + "</p>" +
+          (text ? absaetze(text) : "") + (datei ? "<p>🎤 Sprachnachricht im Anhang.</p>" : "") +
+          '<p style="color:#6b7280;font-size:13px">Antworten kannst du im Börsen-Club unter ✉️ Post.</p></div>' };
+      if (datei) mail.attachments = [datei.getBlob()];
+      MailApp.sendEmail(mail);
+    } catch (e) { } // Mail ist Zusatz, die Nachricht steht schon in der Tabelle
+  }
+  return post(einst, kind);
+}
+function postGelesen(einst, kind, d) {
+  var ids = {};
+  (d.ids instanceof Array ? d.ids : []).slice(0, 200).forEach(function (x) { ids[String(x)] = true; });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var b = blatt("Post"), z = zeilen("Post");
+    for (var i = 0; i < z.length; i++) {
+      var m = { id: String(z[i][0]), von: String(z[i][2]), an: String(z[i][3]) };
+      if (!ids[m.id] || m.von === kind.name || !postSichtbar(einst, kind, m)) continue;
+      var g = String(z[i][7] || "").split(",").map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+      if (g.indexOf(kind.name) < 0) { g.push(kind.name); b.getRange(i + 2, 8).setValue(g.join(", ")); }
+    }
+  } finally { lock.releaseLock(); }
+  return post(einst, kind);
+}
+function postAudio(einst, kind, d) {
+  var m = null;
+  postListe().forEach(function (x) { if (x.id === String(d.id)) m = x; });
+  if (!m || !m.audio || !postSichtbar(einst, kind, m)) throw nutzerFehler("Diese Sprachnachricht gibt es nicht.");
+  if (istEltern(einst, kind) && m.an === "Eltern" && pinGeteilt(kind)) throw nutzerFehler("Bitte zuerst eine eigene PIN eintragen.");
+  var blob = DriveApp.getFileById(m.audio).getBlob();
+  return { ok: true, mime: blob.getContentType() || "audio/mp4", daten: Utilities.base64Encode(blob.getBytes()) };
+}
+
 // ---------- Wochenauswertung ----------
 // Sonntag ab 16 Uhr: wochenExport legt alle Lerndaten als JSON in den Drive-Ordner „Börsen-Club – Auswertung“.
 // Danach liest eine Claude-Routine die Datei und legt „Boersen-Club_Auswertung_<datum>.json“ daneben
@@ -609,6 +774,7 @@ function kinderStatistik(einst) {
   var st = stand(einst);
   var alle = antwortListe(), extras = extrasListe(), lernen = lernListe(), handel = handelListe();
   var tag = heute(), vor7 = tagPlus(tag, -6), vor14 = tagPlus(tag, -13);
+  var post7 = postListe().filter(function (m) { return m.an === "Eltern" && m.zeit.slice(0, 10) >= vor7; });
   var kinder = {};
   kinderListe().forEach(function (k) { kinder[k.name] = k; });
   return st.depots.map(function (d) {
@@ -642,7 +808,8 @@ function kinderStatistik(einst) {
       schwacheFragen: schwach.slice(0, 40),
       antwortenLetzte14Tage: seit(a, vor14).map(function (x) { return { zeit: x.zeit, quelle: x.quelle, lektion: x.lektion, frage: x.frage, richtig: x.richtig, text: x.text }; }),
       extras: extras.filter(function (x) { return x.kind === d.name; }).map(function (x) { return { id: x.id, titel: x.titel, grund: x.grund, erstellt: x.erstellt, erledigt: x.erledigt, sterne: x.sterne, von: x.von }; }),
-      depot: { wert: d.wert, plusProzent: d.plusProzent, bargeld: d.bargeld, positionen: d.positionen.length, handelGesamt: d.anzahlHandel, handelWoche: seit(h, vor7).length } };
+      depot: { wert: d.wert, plusProzent: d.plusProzent, bargeld: d.bargeld, positionen: d.positionen.length, handelGesamt: d.anzahlHandel, handelWoche: seit(h, vor7).length },
+      nachrichtenWoche: post7.filter(function (m) { return m.von === d.name; }).map(function (m) { return { zeit: m.zeit, art: m.art, text: m.text, sprachnachricht: !!m.audio }; }) };
   });
 }
 
@@ -779,6 +946,13 @@ function berichtHtml(stat, aus, imp, tag) {
     imp.fehler.forEach(function (x) { h += '<li style="color:#b45309">' + html(x) + "</li>"; });
     h += "</ul>";
   }
+  var briefe = [];
+  stat.forEach(function (k) { (k.nachrichtenWoche || []).forEach(function (m) { briefe.push({ name: k.name, m: m }); }); });
+  if (briefe.length) {
+    h += '<h3 style="margin:18px 0 6px">✉️ Post der Kinder diese Woche</h3><ul style="margin:0;padding-left:20px">' + briefe.map(function (b) {
+      return "<li><b>" + html(b.name) + "</b>, " + datumDe(b.m.zeit) + " · " + html(POST_ARTEN[b.m.art] || b.m.art) + (b.m.text ? ": " + html(b.m.text) : "") + (b.m.sprachnachricht ? " 🎤" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
   var vor = a.inhaltsVorschlaege instanceof Array ? a.inhaltsVorschlaege : [];
   if (vor.length) {
     h += '<h3 style="margin:18px 0 6px">📝 Vorschläge für die Lektionen</h3><ol style="margin:0;padding-left:20px">' + vor.map(function (v) { return "<li>" + html(v) + "</li>"; }).join("") + "</ol>" +
@@ -832,15 +1006,19 @@ function einrichten() {
   if (k.getLastRow() < 2) {
     k.getRange(2, 1, 1, 7).setValues([["Name hier eintragen", "1234", "🙂", "", "", "ja", heute()]]);
   }
-  var a = blatt("Aktien");
-  if (a.getLastRow() < 2) {
-    a.getRange(2, 1, AKTIEN_START.length, 7).setValues(AKTIEN_START);
-    a.getRange(2, 8, AKTIEN_START.length, 1).setValues(AKTIEN_START.map(function () { return ["ja"]; }));
-    var formeln = AKTIEN_START.map(function (z, i) {
-      var r = i + 2;
+  var a = blatt("Aktien"), vorhanden = {};
+  zeilen("Aktien").forEach(function (z) { vorhanden[String(z[0]).trim()] = true; });
+  var fehlen = AKTIEN_START.filter(function (z) { return !vorhanden[z[0]]; }); // neue Aktien anhängen, bestehende Zeilen bleiben
+  if (fehlen.length) {
+    var start = Math.max(2, a.getLastRow() + 1);
+    a.getRange(start, 1, fehlen.length, 7).setValues(fehlen);
+    a.getRange(start, 8, fehlen.length, 1).setValues(fehlen.map(function () { return ["ja"]; }));
+    var formeln = fehlen.map(function (z, i) {
+      var r = start + i;
       return ['=IFERROR(GOOGLEFINANCE(E' + r + ',"price"),"")', '=IFERROR(GOOGLEFINANCE(E' + r + ',"currency"),"")', '=IFERROR(GOOGLEFINANCE(E' + r + ',"closeyest"),"")'];
     });
-    a.getRange(2, 9, formeln.length, 3).setFormulas(formeln);
+    a.getRange(start, 9, formeln.length, 3).setFormulas(formeln);
+    CacheService.getScriptCache().remove("kurse");
   }
   var dv = t.getSheetByName("Devisen");
   if (!dv) {
@@ -849,7 +1027,7 @@ function einrichten() {
     var ws = ["USD", "JPY", "CHF", "GBP", "DKK", "SEK"];
     dv.getRange(2, 1, ws.length, 2).setFormulas(ws.map(function (w) { return ['="' + w + '"', '=IFERROR(GOOGLEFINANCE("CURRENCY:EUR' + w + '"),"")']; }));
   }
-  return "Eingerichtet";
+  return "Eingerichtet" + (fehlen.length ? ", " + fehlen.length + " Aktien ergänzt" : "");
 }
 
 function zeitsteuerungEinrichten() {

@@ -69,13 +69,18 @@
   Datei.prototype.getId = function () { return this.id; };
   Datei.prototype.getDateCreated = function () { return this.d; };
   Datei.prototype.setTrashed = function (t) { this.weg = !!t; return this; };
-  Datei.prototype.getBlob = function () { var t = this.inhalt; return { getDataAsString: function () { return t; } }; };
+  Datei.prototype.getBlob = function () { if (this.blob) return this.blob; var t = this.inhalt; return { getDataAsString: function () { return t; } }; };
   function aktiv() { return drive.dateien.filter(function (f) { return !f.weg; }); }
   var Ordner = { getId: function () { return "ordner-demo"; }, getName: function () { return "Börsen-Club – Auswertung"; },
-    createFile: function (n, inhalt) { var f = new Datei(n, inhalt); drive.dateien.push(f); return f; },
+    createFile: function (n, inhalt) {
+      var f = typeof n === "object" ? new Datei(n.getName(), "") : new Datei(n, inhalt);
+      if (typeof n === "object") f.blob = n;
+      drive.dateien.push(f); return f;
+    },
     getFilesByName: function (n) { return Iter(aktiv().filter(function (f) { return f.n === n; })); },
     getFiles: function () { return Iter(aktiv()); } };
-  window.DriveApp = { getFolderById: function () { return Ordner; }, getFoldersByName: function () { return Iter([Ordner]); }, createFolder: function () { return Ordner; } };
+  window.DriveApp = { getFileById: function (id) { var f = null; drive.dateien.forEach(function (x) { if (x.id === id) f = x; }); if (!f) throw new Error("Datei fehlt"); return f; },
+    getFolderById: function () { return Ordner; }, getFoldersByName: function () { return Iter([Ordner]); }, createFolder: function () { return Ordner; } };
   window.MailApp = { sendEmail: function (m) { window.BC_DEMO_MAIL = m; console.log("Demo-Mail an " + m.to + ": " + m.subject); } };
   window.Session = { getEffectiveUser: function () { return { getEmail: function () { return "demo@example.org"; } }; } };
   window.BC_DEMO_DRIVE = drive;
@@ -97,7 +102,11 @@
   window.Utilities = { formatDate: function (d, zone, f) {
     return f.replace("yyyy", d.getFullYear()).replace("MM", zwei(d.getMonth() + 1)).replace("dd", zwei(d.getDate()))
       .replace("HH", zwei(d.getHours())).replace("mm", zwei(d.getMinutes())).replace("ss", zwei(d.getSeconds()));
-  } };
+  },
+    // Sprachnachrichten: Bytes bleiben im Demo-Modus einfach Base64-Text
+    base64Decode: function (b) { return { b64: String(b) }; },
+    base64Encode: function (bytes) { return bytes.b64; },
+    newBlob: function (bytes, mime, name) { return { getName: function () { return name; }, getContentType: function () { return mime; }, getBytes: function () { return bytes; } }; } };
 
   // ausgedachte Grundkurse (ungefähr, in Landeswährung)
   var BASIS = { "ADS.DE": 165, "PUM.DE": 23, "BEI.DE": 79, "BMW.DE": 53, "MBG.DE": 38, "VOW3.DE": 63, "P911.DE": 43, "SAP.DE": 184, "SIE.DE": 255,
@@ -105,10 +114,10 @@
     AMZN: 247, NVDA: 126, TSLA: 346, NFLX: 57, DIS: 118, KO: 97, MCD: 273, NKE: 33, MAT: 13.7, HAS: 112, RBLX: 47, SPOT: 577, RACE: 392,
     "NESN.SW": 85.5, "7974.T": 8832, "6758.T": 4312, "EUNL.DE": 122.7, "EXS1.DE": 204, "EURUSD=X": 1.0975, "EURJPY=X": 170.2, "EURCHF=X": 0.93,
     "EURGBP=X": 0.86, "EURDKK=X": 7.46, "EURSEK=X": 11.1 };
-  function waehrung(s) { return /\.DE$/.test(s) ? "EUR" : /\.SW$/.test(s) ? "CHF" : /\.T$/.test(s) ? "JPY" : /=X$/.test(s) ? s.slice(3, 6) : "USD"; }
+  function waehrung(s) { return /\.(DE|PA|MC)$/.test(s) ? "EUR" : /\.CO$/.test(s) ? "DKK" : /\.SW$/.test(s) ? "CHF" : /\.T$/.test(s) ? "JPY" : /=X$/.test(s) ? s.slice(3, 6) : "USD"; }
   function zufall(s, n) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; var x = Math.sin(h + n * 12.9898) * 43758.5453; return x - Math.floor(x); }
   function kursZu(s, t) { // t in Sekunden; schwankt langsam, alle 10 Minuten ein neuer Wert
-    var b = BASIS[s] || 100;
+    var b = BASIS[s] || (/\.T$/.test(s) ? 3000 : /\.CO$/.test(s) ? 700 : 100);
     if (/=X$/.test(s)) return b;
     var schritt = Math.floor(t / 600);
     return b * (1 + 0.06 * Math.sin(schritt / 500 + zufall(s, 1) * 6) + 0.015 * (zufall(s, schritt) - 0.5));
@@ -140,7 +149,11 @@
     daten.blaetter.Kinder = [daten.blaetter.Kinder[0],
       ["Lina", "1111", "🦊", "#f97316", "", "ja", "2026-11-01"],
       ["Ben", "2222", "🐻", "#2563eb", "", "ja", "2026-11-01"],
-      ["Mila", "3333", "🐼", "#16a34a", "", "ja", "2026-11-01"]];
+      ["Mila", "3333", "🐼", "#16a34a", "", "ja", "2026-11-01"],
+      ["Papa", "9999", "🦉", "#7c3aed", "", "ja", "2026-11-01"]];
+    e.forEach(function (z) { if (z[0] === "Eltern") z[1] = "Papa"; if (z[0] === "Handel sofort für") z[1] = "Papa"; });
+    daten.blaetter.Post.push(["pdemo1", vorTagen(1) + " 18:10:00", "Mila", "Eltern", "verstehe-nicht", "Warum steigt eine Aktie, wenn die Firma mehr Gewinn macht?", "", ""]);
+    daten.blaetter.Post.push(["pdemo2", vorTagen(0) + " 07:30:00", "Papa", "alle", "nachricht", "Guten Morgen! Diese Woche schauen wir uns an, was eine Dividende ist. Viel Spaß beim Lernen!", "", ""]);
     // Lern-Versuche mit einzelnen Antworten (gleiche Schlüssel wie in index.html)
     function hash(t) { var h = 5381; t = String(t); for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
     function vorTagen(n) { return Utilities.formatDate(new Date(Date.now() - n * 864e5), "", "yyyy-MM-dd"); }
