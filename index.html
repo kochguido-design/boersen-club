@@ -86,6 +86,18 @@ h3 { font-size: 16px; margin: 0 0 6px; }
 mark { background: var(--gold-hell); padding: 0 3px; border-radius: 4px; }
 .profi { margin-top: 10px; background: var(--blau-hell); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
 .profi summary { font-weight: 700; color: var(--blau); cursor: pointer; }
+.kz { padding: 10px 0 12px; border-bottom: 1px solid var(--linie); }
+.kz:last-of-type { border-bottom: 0; }
+.balken { display: flex; align-items: flex-end; gap: 8px; margin: 10px 0 4px; }
+.balken-spalte { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; }
+.balken-saeule { width: 70%; max-width: 46px; background: var(--blau); border-radius: 6px 6px 0 0; margin: 3px 0; opacity: .8; }
+.balken-saeule.negativ { background: var(--minus); border-radius: 0 0 6px 6px; }
+.skala { margin: 8px 0 2px; }
+.skala-linie { position: relative; height: 8px; border-radius: 4px; background: var(--linie); margin: 4px 6px; }
+.skala-punkt { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--blau); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+details.erklaer { margin-top: 6px; font-size: 14px; }
+details.erklaer summary { color: var(--blau); cursor: pointer; font-weight: 600; }
+details.erklaer p { margin: 6px 0 0; }
 .punkte { display: flex; justify-content: center; gap: 6px; margin: 4px 0 12px; }
 .punkte i { width: 8px; height: 8px; border-radius: 50%; background: var(--linie); display: block; }
 .punkte i.an { background: var(--haupt); }
@@ -142,6 +154,7 @@ textarea.eingabe { resize: vertical; min-height: 96px; font-family: inherit; }
 <div id="app"><div class="laden">Lädt …</div></div>
 <script src="einstellungen.js"></script>
 <script src="inhalt.js"></script>
+<script src="kennzahlen.js"></script>
 <script>
   window.BC_DEMO = !window.BC_API || /[?&]demo/.test(location.search);
   if (window.BC_DEMO) document.write('<script src="skript/demo.js"><\/script><script src="skript/Code.js"><\/script>');
@@ -776,12 +789,119 @@ textarea.eingabe { resize: vertical; min-height: 96px; font-family: inherit; }
       h += '<div class="karte"><h3>🔎 Steckbrief</h3>' + (f.text ? md(f.text) : "") + (f.verdient ? "<p><b>" + (a.art === "ETF" ? "Was steckt drin?" : "Womit verdient die Firma Geld?") + "</b></p>" + md(f.verdient) : "") +
         (f.sitz ? '<p class="leise klein">📍 ' + esc(f.sitz) + "</p>" : "") + (f.wusstest ? '<div class="profi">💡 <b>Wusstest du?</b> ' + md(f.wusstest).replace(/<\/?p>/g, "") + "</div>" : "") + "</div>";
     }
+    h += kennzahlenKarte(a, f);
     var bes = besitzer(id);
     h += '<div class="karte"><h3>🏆 Im Club</h3>' + (bes.length ? '<ul class="liste">' + bes.map(function (b) {
       return '<li class="zeile"><span class="emoji">' + esc(b.d.emoji) + '</span><span class="mitte"><b>' + esc(b.d.name) + '</b><span class="leise klein">' + b.p.stueck + " Stück, gekauft für je " + euro(b.p.einstand) + '</span></span><span class="rechts ' + klasse(b.p.plus) + '">' + euroPlus(b.p.plus) + "</span></li>";
     }).join("") + "</ul>" : '<p class="leise" style="margin:0">Noch niemand im Club hat diese Aktie.</p>') + "</div>";
     h += '<p class="leise klein">Nur ein Lernspiel mit Spielgeld, keine Empfehlung zum Kaufen oder Verkaufen.</p>';
     return rahmen(h, "#/markt");
+  }
+  // ---------- Zahlen und Fakten (Geschäftszahlen aus kennzahlen.js) ----------
+  var KZ_BANKEN = { DBK: 1, UBSG: 1, JPM: 1, ZURN: 1, ALV: 1, BRKB: 1 };
+  function grossZahl(x) {
+    var a = Math.abs(x), v = x < 0 ? "−" : "";
+    if (a >= 1e12) return v + zahl(a / 1e12, 2) + " Bio. €";
+    if (a >= 1e9) return v + zahl(a / 1e9, a >= 1e11 ? 0 : 1) + " Mrd. €";
+    if (a >= 1e6) return v + zahl(a / 1e6, 0) + " Mio. €";
+    return v + zahl(a, 0) + " €";
+  }
+  function kzJahr(ende) {
+    var t = String(ende).split("-");
+    return t[1] === "12" ? t[0] : t[1] + "/" + t[0];
+  }
+  // Rechnet alle Werte einer Aktie aus, KGV und Börsenwert mit dem aktuellen Kurs.
+  function kzWerte(a) {
+    var K = window.BC && BC.kennzahlen ? BC.kennzahlen[a.id] : null;
+    if (!K || !K.umsatz || !K.umsatz.length) return null;
+    var n = K.umsatz.length, U = K.umsatz[n - 1], G = K.gewinn[n - 1];
+    var preis = a.waehrung === K.waehrung ? a.original : null;
+    if (!preis && K.waehrung === "EUR") preis = a.kurs;
+    var w = { K: K, n: n, U: U, G: G, marge: U > 0 ? G / U * 100 : null, bank: !!KZ_BANKEN[a.id] };
+    w.wachstum = n > 1 && K.umsatz[0] > 0 ? (U / K.umsatz[0] - 1) * 100 : null;
+    w.jahreGewinn = K.gewinn.filter(function (g) { return g > 0; }).length;
+    w.wert = K.aktien && a.kurs ? a.kurs * K.aktien : null;
+    w.kgv = preis && K.gpa > 0 ? preis / K.gpa : null;
+    w.div = preis ? K.dividende / preis * 100 : null;
+    return w;
+  }
+  // Wie viele Club-Firmen haben einen kleineren Wert? Für die Skala „niedrig … hoch“.
+  function kzVergleich(a, feld, wert) {
+    if (wert == null) return null;
+    var alle = [];
+    (S.stand ? S.stand.aktien : []).forEach(function (x) {
+      if (x.art === "ETF" || (feld === "marge" && KZ_BANKEN[x.id])) return;
+      var v = kzWerte(x); if (v && v[feld] != null && !(feld === "kgv" && v.kgv > 200)) alle.push(v[feld]);
+    });
+    if (alle.length < 5) return null;
+    var kleiner = alle.filter(function (v) { return v < wert; }).length;
+    return { kleiner: kleiner, groesser: alle.filter(function (v) { return v > wert; }).length, n: alle.length, anteil: kleiner / Math.max(1, alle.length - 1) };
+  }
+  function kzSkala(v, links, rechts) {
+    if (!v) return "";
+    var p = Math.round(Math.max(0, Math.min(1, v.anteil)) * 100);
+    return '<div class="skala"><div class="skala-linie"><span class="skala-punkt" style="left:' + p + '%"></span></div><div class="reihe leise klein"><span class="wachsen">' + links + "</span><span>" + rechts + "</span></div></div>";
+  }
+  function kzBalken(werte, jahre) {
+    var max = 0; werte.forEach(function (x) { max = Math.max(max, Math.abs(x)); });
+    return '<div class="balken">' + werte.map(function (x, i) {
+      var hoch = max ? Math.max(3, Math.round(Math.abs(x) / max * 70)) : 3;
+      return '<div class="balken-spalte"><span class="klein ' + (x < 0 ? "minus" : "") + '">' + grossZahl(x).replace(" €", "") + '</span><div class="balken-saeule' + (x < 0 ? " negativ" : "") + '" style="height:' + hoch + 'px"></div><span class="leise klein">' + kzJahr(jahre[i]) + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function kzErklaer(text) { return '<details class="erklaer"><summary>Was heißt das?</summary>' + md(text) + "</details>"; }
+  function kzKursPlus(id, z) {
+    var v = S.verlauf[id + "_" + z];
+    if (!v) { verlaufLaden(id, z); return null; }
+    if (!v.ok || !v.punkte || v.punkte.length < 2 || !v.punkte[0][1]) return null;
+    return (v.punkte[v.punkte.length - 1][1] / v.punkte[0][1] - 1) * 100;
+  }
+  function kennzahlenKarte(a, f) {
+    if (a.art === "ETF") return "";
+    var w = kzWerte(a);
+    if (!w) return "";
+    var K = w.K, jahr = kzJahr(K.ende[w.n - 1]), h = '<div class="karte"><h3>📊 Zahlen und Fakten</h3>';
+    h += '<p class="leise klein" style="margin:-4px 0 10px">Geschäftsjahr ' + (K.ende[w.n - 1].slice(5) !== "12" ? "bis " : "") + esc(jahr) + ", in Euro umgerechnet</p>";
+    // Umsatz
+    h += '<div class="kz"><div class="reihe"><b class="wachsen">💶 Umsatz</b><b>' + grossZahl(w.U) + "</b></div>" +
+      '<p class="klein" style="margin:4px 0">So viel Geld hat ' + esc(a.name) + " in einem Jahr eingenommen, das sind etwa <b>" + zahl(w.U / 31536000, 0) + " € pro Sekunde</b>.</p>" +
+      (w.n > 1 ? kzBalken(K.umsatz, K.ende) + (w.wachstum != null ? '<p class="klein" style="margin:4px 0">In ' + (w.n - 1) + " Jahren: <b class=\"" + klasse(w.wachstum) + '">' + prozent(w.wachstum) + "</b></p>" : "") : "") +
+      kzErklaer("Umsatz ist alles Geld, das die Firma für ihre Waren und Dienste bekommt, bevor sie irgendetwas bezahlt. Steigt der Umsatz Jahr für Jahr, verkauft die Firma mehr oder teurer: Sie **wächst**.") + "</div>";
+    // Gewinn und Marge
+    var vm = w.bank ? null : kzVergleich(a, "marge", w.marge);
+    h += '<div class="kz"><div class="reihe"><b class="wachsen">💰 Gewinn</b><b class="' + (w.G < 0 ? "minus" : "") + '">' + grossZahl(w.G) + "</b></div>" +
+      (w.n > 1 ? kzBalken(K.gewinn, K.ende) : "") +
+      (w.marge != null ? '<p class="klein" style="margin:6px 0 4px">' + (w.G >= 0 ? "Von 100 € Umsatz blieben <b>" + zahl(w.marge, 0) + " € Gewinn</b> übrig (Gewinnmarge " + zahl(w.marge, 1) + " %)." : "Die Firma hat in diesem Jahr <b>Verlust</b> gemacht: Sie hat mehr ausgegeben als eingenommen.") + "</p>" : "") +
+      (vm ? kzSkala(vm, "wenig übrig", "viel übrig") + '<p class="leise klein" style="margin:2px 0 0">Im Club: Marge höher als bei ' + vm.kleiner + " von " + vm.n + " Firmen.</p>" : "") +
+      (w.bank ? '<p class="leise klein" style="margin:2px 0 0">Banken und Versicherungen rechnen den Umsatz anders. Ihre Marge lässt sich mit anderen Firmen kaum vergleichen.</p>' : "") +
+      kzErklaer("Gewinn ist, was nach allen Kosten übrig bleibt: Material, Löhne, Miete, Zinsen und Steuern. Die **Gewinnmarge** sagt, wie viel von jedem Euro Umsatz übrig bleibt. Eine hohe Marge heißt oft, dass Kunden gern mehr bezahlen, etwa für eine starke Marke oder etwas, das sonst kaum jemand kann. Supermärkte haben kleine Margen, Softwarefirmen oft große.") + "</div>";
+    // Preis der Aktie: Börsenwert und KGV
+    var vk = kzVergleich(a, "kgv", w.kgv);
+    h += '<div class="kz"><div class="reihe"><b class="wachsen">🏷️ Was kostet die Firma?</b>' + (w.wert ? "<b>" + grossZahl(w.wert) + "</b>" : "") + "</div>" +
+      (w.wert ? '<p class="klein" style="margin:4px 0">So viel kosten alle ' + zahl(K.aktien / 1e6, 0) + " Mio. Aktien zusammen (Börsenwert).</p>" : "") +
+      (w.kgv ? '<p class="klein" style="margin:6px 0 4px"><b>KGV ' + zahl(w.kgv, w.kgv < 10 ? 1 : 0) + "</b>: Für 1 € Jahresgewinn zahlst du an der Börse " + zahl(w.kgv, 0) + " €. Würde die Firma immer so viel verdienen wie im letzten Jahr, hätte sie ihren Preis nach etwa " + zahl(w.kgv, 0) + " Jahren wieder hereingeholt.</p>" +
+        (vk ? kzSkala(vk, "günstig zum Gewinn", "teuer zum Gewinn") + '<p class="leise klein" style="margin:2px 0 0">Im Club: teurer als ' + vk.kleiner + ", günstiger als " + vk.groesser + " von " + vk.n + " Firmen.</p>" : "")
+        : (w.G <= 0 ? '<p class="klein" style="margin:6px 0 4px">Ein KGV gibt es gerade nicht, weil die Firma im letzten Jahr keinen Gewinn gemacht hat.</p>' : "")) +
+      kzErklaer("**KGV** heißt Kurs-Gewinn-Verhältnis: Kurs ÷ Gewinn pro Aktie. Ein hohes KGV heißt: Die Anleger zahlen viel für den heutigen Gewinn, weil sie glauben, dass er stark wächst. Geht das schief, kann der Kurs tief fallen. Ein niedriges KGV kann ein Schnäppchen sein, oder die Anleger trauen der Firma wenig zu. Vergleiche das KGV am besten mit ähnlichen Firmen.") + "</div>";
+    // Dividende
+    h += '<div class="kz"><div class="reihe"><b class="wachsen">🎁 Dividende</b><b>' + (w.div != null && K.dividende > 0 ? zahl(w.div, 1) + " %" : "keine") + "</b></div>" +
+      '<p class="klein" style="margin:4px 0">' + (w.div != null && K.dividende > 0 ? "Für Aktien im Wert von 100 € gab es in den letzten 12 Monaten etwa <b>" + zahl(w.div, 2).replace(",00", "") + " €</b> ausgezahlt. Im Spiel bekommst du die Dividende nicht." : "Die Firma hat in den letzten 12 Monaten nichts an die Aktionäre ausgezahlt. Viele wachsende Firmen stecken ihren Gewinn lieber in neue Ideen.") + "</p>" +
+      kzErklaer("Die **Dividende** ist der Teil vom Gewinn, den die Firma an ihre Aktionäre verteilt. Die **Dividendenrendite** sagt, wie viel Prozent vom Kurs das sind. Eine sehr hohe Dividendenrendite kann auch ein Warnzeichen sein: Vielleicht ist der Kurs gefallen, weil die Anleger Probleme erwarten.") + "</div>";
+    // Selbst einschätzen
+    var k1 = kzKursPlus(a.id, "1y"), k5 = kzKursPlus(a.id, "5y");
+    var punkte = [
+      ["📈", "Wächst die Firma?", w.wachstum == null ? "Dafür fehlen Zahlen." : "Umsatz in " + (w.n - 1) + " Jahren " + prozent(w.wachstum) + "."],
+      ["💰", "Verdient sie Geld?", "In " + w.jahreGewinn + " von " + w.n + " Jahren Gewinn" + (w.marge != null && w.G > 0 && !w.bank ? ", zuletzt " + zahl(w.marge, 0) + " € von 100 € Umsatz." : ".")],
+      ["🏷️", "Wie teuer ist sie im Vergleich zum Gewinn?", w.kgv ? "KGV " + zahl(w.kgv, 0) + (vk ? ", teurer als " + vk.kleiner + " von " + vk.n + " Firmen im Club." : ".") : "Ohne Gewinn kein KGV."],
+      ["⏳", "Wie lief die Aktie bisher?", (k1 == null ? "" : "1 Jahr " + prozent(k1)) + (k1 != null && k5 != null ? ", " : "") + (k5 == null ? "" : "5 Jahre " + prozent(k5)) + (k1 == null && k5 == null ? "Wird geladen …" : ".")],
+      ["🧠", "Verstehst du, womit sie Geld verdient?", f && f.verdient ? "Lies oben im Steckbrief nach und erkläre es jemandem in zwei Sätzen." : "Finde heraus, was die Firma verkauft."]
+    ];
+    h += '<h3 style="margin-top:16px">🤔 Selbst einschätzen</h3><ul class="liste">' + punkte.map(function (p) {
+      return '<li class="zeile" style="align-items:flex-start"><span class="emoji">' + p[0] + '</span><span class="mitte"><b>' + p[1] + '</b><span class="klein">' + esc(p[2]) + "</span></span></li>";
+    }).join("") + "</ul>";
+    h += '<div class="profi">💡 <b>Gute Firma oder gute Aktie?</b> Das ist nicht dasselbe. Wenn alle wissen, dass eine Firma toll ist, ist ihre Aktie meist schon teuer. Kein Wert allein verrät, ob sich ein Kauf lohnt, und was der Kurs bisher gemacht hat, sagt nicht, wie es weitergeht. Profis schauen alles zusammen an und vergleichen mit ähnlichen Firmen. Mehr dazu in der Lektion „Wie entsteht der Wert einer Aktie?“.</div>';
+    h += '<p class="leise klein" style="margin:10px 0 0">Zahlen aus den Geschäftsberichten (über Yahoo Finance), Stand ' + datum(BC.kennzahlenStand).split(" ")[0] + ". Kurs, Börsenwert und KGV sind von heute.</p></div>";
+    return h;
   }
   function handelsKarte(a, d, pos) {
     if (!d) return "";
@@ -818,7 +938,7 @@ textarea.eingabe { resize: vertical; min-height: 96px; font-family: inherit; }
     verlaufLaeuft[k] = true;
     api("verlauf", { id: id, zeitraum: z }).then(function (r) {
       verlaufLaeuft[k] = false; S.verlauf[k] = r;
-      if (location.hash === "#/aktie/" + id && S.zeitraum === z) zeichne();
+      if (location.hash === "#/aktie/" + id) zeichne();
     }, function () { verlaufLaeuft[k] = false; S.verlauf[k] = { ok: false, text: "Keine Verbindung." }; });
   }
   function handelnFragen(id) {
